@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-user"></i> Student Details</h2>
+        <a href="{% url 'admin_placements' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>USN:</strong> {{ student.usn }}</p>
+                    <p><strong>Name:</strong> {{ student.user.get_full_name }}</p>
+                    <p><strong>Email:</strong> {{ student.user.email }}</p>
+                    <p><strong>Phone:</strong> {{ student.user.phone }}</p>
+                    <p><strong>DOB:</strong> {{ student.date_of_birth|date:"d M Y" }}</p>
+                    <p><strong>Gender:</strong> {{ student.gender }}</p>
+                    <p><strong>Address:</strong> {{ student.address }}</p>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Academic Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Course:</strong> {{ student.get_course_display }}</p>
+                    <p><strong>Branch:</strong> {{ student.get_branch_display }}</p>
+                    <p><strong>Section:</strong> {{ student.section }}</p>
+                    <p><strong>10th %:</strong> {{ student.tenth_percentage }}</p>
+                    <p><strong>12th %:</strong> {{ student.twelfth_percentage }}</p>
+                    <p><strong>CGPA:</strong> {{ student.cgpa }}</p>
+                    <p><strong>Backlogs:</strong> {{ student.current_backlogs }}</p>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Placement Status</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Status:</strong> {{ student.get_placement_status_display }}</p>
+                    <p><strong>Companies Placed:</strong> {{ student.companies_placed }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Applications</h5>
+                </div>
+                <div class="card-body">
+                    {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Job Role</th>
+                                    <th>Category</th>
+                                    <th>Applied Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications %}
+                                <tr>
+                                    <td>{{ app.company.name }}</td>
+                                    <td>{{ app.company.job_role }}</td>
+                                    <td><span class="badge bg-primary">{{ app.company.get_category_display }}</span></td>
+                                    <td>{{ app.applied_date|date:"d M Y" }}</td>
+                                    <td>
+                                        {% if app.status == 'selected' or app.status == 'offer_accepted' %}
+                                            <span class="badge bg-success">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'rejected' %}
+                                            <span class="badge bg-danger">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'shortlisted' %}
+                                            <span class="badge bg-info">{{ app.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">{{ app.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'admin_update_application' app.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-edit"></i> Update
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No applications yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

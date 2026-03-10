@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-home"></i> Placement Admin Dashboard</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Students</h5>
+                    <h3>{{ total_students }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Placed Students</h5>
+                    <h3>{{ placed_students }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Active Companies</h5>
+                    <h3>{{ all_companies.count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Ongoing Drives</h5>
+                    <h3>{{ ongoing_companies.count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-building"></i> Ongoing Recruitments</h5>
+                </div>
+                <div class="card-body">
+                    {% if ongoing_companies %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Category</th>
+                                    <th>CTC</th>
+                                    <th>Deadline</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for company in ongoing_companies|slice:":5" %}
+                                <tr>
+                                    <td>{{ company.name }}</td>
+                                    <td><span class="badge bg-primary">{{ company.get_category_display }}</span></td>
+                                    <td>{{ company.ctc }}</td>
+                                    <td>{{ company.registration_deadline|date:"d M Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No ongoing recruitments.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-tasks"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'admin_add_company' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add New Company
+                        </a>
+                        <a href="{% url 'admin_companies' %}" class="btn btn-info">
+                            <i class="fas fa-building"></i> Manage Companies
+                        </a>
+                        <a href="{% url 'admin_placements' %}" class="btn btn-success">
+                            <i class="fas fa-users"></i> View All Placements
+                        </a>
+                        <a href="{% url 'admin_statistics' %}" class="btn btn-warning">
+                            <i class="fas fa-chart-bar"></i> View Statistics
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

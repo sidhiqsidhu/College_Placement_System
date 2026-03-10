@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Off-Campus Placements{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-laptop"></i> Off-Campus Placements</h2>
+        <a href="{% url 'admin_add_offcampus' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Off-Campus Placement
+        </a>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-filter"></i> Filters</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    <select name="course" class="form-select">
+                        <option value="">All Courses</option>
+                        {% for value, label in courses %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="branch" class="form-select">
+                        <option value="">All Branches</option>
+                        {% for value, label in branches %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="section" class="form-select">
+                        <option value="">All Sections</option>
+                        {% for value, label in sections %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" name="usn" class="form-control" placeholder="Search USN">
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        {% for value, label in statuses %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            {% if offcampus_list %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>USN</th>
+                            <th>Student Name</th>
+                            <th>Company</th>
+                            <th>Job Role</th>
+                            <th>CTC</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in offcampus_list %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ item.student.usn }}</td>
+                            <td>{{ item.student.user.get_full_name }}</td>
+                            <td>{{ item.company_name }}</td>
+                            <td>{{ item.job_role }}</td>
+                            <td>{{ item.ctc }} LPA</td>
+                            <td>
+                                {% if item.status == 'selected' or item.status == 'offer_accepted' %}
+                                    <span class="badge bg-success">{{ item.get_status_display }}</span>
+                                {% elif item.status == 'rejected' %}
+                                    <span class="badge bg-danger">{{ item.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ item.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.application_date|date:"d M Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No off-campus placements found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-home"></i> Student Dashboard</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Placement Status</h5>
+                    <h3>{{ student.get_placement_status_display }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Companies Placed</h5>
+                    <h3>{{ student.companies_placed }}/2</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">CGPA</h5>
+                    <h3>{{ student.cgpa }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Applications</h5>
+                    <h3>{{ applications.count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-building"></i> Ongoing Recruitments</h4>
+                </div>
+                <div class="card-body">
+                    {% if ongoing_companies %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Job Role</th>
+                                    <th>Category</th>
+                                    <th>CTC (LPA)</th>
+                                    <th>Deadline</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for company in ongoing_companies %}
+                                <tr>
+                                    <td>{{ company.name }}</td>
+                                    <td>{{ company.job_role }}</td>
+                                    <td><span class="badge bg-primary">{{ company.get_category_display }}</span></td>
+                                    <td>{{ company.ctc }}</td>
+                                    <td>{{ company.registration_deadline|date:"d M Y, h:i A" }}</td>
+                                    <td>
+                                        <a href="{% url 'apply_company' company.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-paper-plane"></i> Apply
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No ongoing recruitments available at the moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-briefcase"></i> My Recent Applications</h4>
+                </div>
+                <div class="card-body">
+                    {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Job Role</th>
+                                    <th>Applied Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications|slice:":5" %}
+                                <tr>
+                                    <td>{{ app.company.name }}</td>
+                                    <td>{{ app.company.job_role }}</td>
+                                    <td>{{ app.applied_date|date:"d M Y" }}</td>
+                                    <td>
+                                        {% if app.status == 'selected' or app.status == 'offer_accepted' %}
+                                            <span class="badge bg-success">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'rejected' %}
+                                            <span class="badge bg-danger">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'shortlisted' %}
+                                            <span class="badge bg-info">{{ app.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">{{ app.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <a href="{% url 'student_placements' %}" class="btn btn-primary">View All Applications</a>
+                    {% else %}
+                    <p class="text-muted">You haven't applied to any companies yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

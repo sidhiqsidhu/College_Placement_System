@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+
+{% block title %}Statistics{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-chart-bar"></i> Placement Statistics</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Branch-wise Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="branchChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Category-wise Placements</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Branch-wise Placement Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Branch</th>
+                                    <th>Total Students</th>
+                                    <th>Placed Students</th>
+                                    <th>Unplaced Students</th>
+                                    <th>Placement %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in branch_stats %}
+                                <tr>
+                                    <td>{{ stat.branch }}</td>
+                                    <td>{{ stat.total }}</td>
+                                    <td>{{ stat.placed }}</td>
+                                    <td>{{ stat.total|add:"-"|add:stat.placed }}</td>
+                                    <td>
+                                        {% widthratio stat.placed stat.total 100 %}%
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Company-wise Placements</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Company Name</th>
+                                    <th>Category</th>
+                                    <th>Students Placed</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for company in company_stats %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ company.name }}</td>
+                                    <td><span class="badge bg-primary">{{ company.get_category_display }}</span></td>
+                                    <td>{{ company.placed_count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Application Stage Analytics</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Course</label>
+                            <select name="course" class="form-select">
+                                <option value="">All Courses</option>
+                                {% for value, label in application_filter_courses %}
+                                <option value="{{ value }}" {% if selected_application_course == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Branch</label>
+                            <select name="branch" class="form-select">
+                                <option value="">All Branches</option>
+                                {% for value, label in application_filter_branches %}
+                                <option value="{{ value }}" {% if selected_application_branch == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Company</label>
+                            <select name="company" class="form-select">
+                                <option value="">All Companies</option>
+                                {% for company in application_filter_companies %}
+                                <option value="{{ company.id }}" {% if selected_application_company == company.id|stringformat:"s" %}selected{% endif %}>{{ company.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Stage</label>
+                            <select name="stage" class="form-select">
+                                <option value="">All Stages</option>
+                                {% for value, label in application_stage_options %}
+                                <option value="{{ value }}" {% if selected_application_stage == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Apply Filters</button>
+                            <a href="{% url 'admin_statistics' %}" class="btn btn-outline-secondary">Reset</a>
+                        </div>
+                    </form>
+
+                    <div class="row mb-4">
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="card border-primary h-100">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Applied</h6>
+                                    <h4 class="mb-0">{{ application_stage_counts.applied }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="card border-info h-100">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Waiting</h6>
+                                    <h4 class="mb-0">{{ application_stage_counts.waiting }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="card border-success h-100">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Selected</h6>
+                                    <h4 class="mb-0">{{ application_stage_counts.selected }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="card border-danger h-100">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Rejected</h6>
+                                    <h4 class="mb-0">{{ application_stage_counts.rejected }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="card border-warning h-100">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Offer Accepted</h6>
+                                    <h4 class="mb-0">{{ application_stage_counts.offer_accepted }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="card border-dark h-100">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Total</h6>
+                                    <h4 class="mb-0">{{ application_stage_total }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <canvas id="applicationStageChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student</th>
+                                    <th>USN</th>
+                                    <th>Course</th>
+                                    <th>Branch</th>
+                                    <th>Company</th>
+                                    <th>Role</th>
+                                    <th>Stage</th>
+                                    <th>Applied On</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for application in application_stage_rows %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ application.student.user.get_full_name }}</td>
+                                    <td>{{ application.student.usn }}</td>
+                                    <td>{{ application.student.course }}</td>
+                                    <td>{{ application.student.branch }}</td>
+                                    <td>{{ application.company.name }}</td>
+                                    <td>{{ application.company.job_role }}</td>
+                                    <td>
+                                        {% if application.status == 'selected' %}
+                                        <span class="badge bg-success">Selected</span>
+                                        {% elif application.status == 'rejected' %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                        {% elif application.status == 'offer_accepted' %}
+                                        <span class="badge bg-warning text-dark">Offer Accepted</span>
+                                        {% elif application.status == 'shortlisted' %}
+                                        <span class="badge bg-info">Waiting</span>
+                                        {% else %}
+                                        <span class="badge bg-primary">Applied</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ application.applied_date|date:"d M Y, h:i A" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted">No applications found for selected filters.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Branch Chart
+    const branchData = {{ branch_stats_json|safe }};
+    const branchLabels = branchData.map(item => item.branch);
+    const branchTotal = branchData.map(item => item.total);
+    const branchPlaced = branchData.map(item => item.placed);
+    
+    const branchCtx = document.getElementById('branchChart').getContext('2d');
+    new Chart(branchCtx, {
+        type: 'bar',
+        data: {
+            labels: branchLabels,
+            datasets: [{
+                label: 'Total Students',
+                data: branchTotal,
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Placed Students',
+                data: branchPlaced,
+                backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    // Category Chart
+    const categoryData = {{ category_stats_json|safe }};
+    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(categoryCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Mass', 'Core', 'Dream'],
+            datasets: [{
+                data: [categoryData.mass, categoryData.core, categoryData.dream],
+                backgroundColor: [
+                    'rgba(255, 206, 86, 0.5)',
+                    'rgba(54, 162, 235, 0.5)',
+                    'rgba(153, 102, 255, 0.5)'
+                ],
+                borderColor: [
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(153, 102, 255, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+    const stageData = {{ application_stage_counts_json|safe }};
+    const stageCtx = document.getElementById('applicationStageChart').getContext('2d');
+    new Chart(stageCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Applied', 'Waiting', 'Selected', 'Rejected', 'Offer Accepted'],
+            datasets: [{
+                label: 'Applications',
+                data: [
+                    stageData.applied,
+                    stageData.waiting,
+                    stageData.selected,
+                    stageData.rejected,
+                    stageData.offer_accepted
+                ],
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(23, 162, 184, 0.6)',
+                    'rgba(40, 167, 69, 0.6)',
+                    'rgba(220, 53, 69, 0.6)',
+                    'rgba(255, 193, 7, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(23, 162, 184, 1)',
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(220, 53, 69, 1)',
+                    'rgba(255, 193, 7, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

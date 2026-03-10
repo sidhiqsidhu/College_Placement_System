@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Off-Campus Placements{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-laptop"></i> Off-Campus Placements</h2>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Add Off-Campus Placement</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Company Name</label>
+                            {{ form.company_name }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Job Role</label>
+                            {{ form.job_role }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">CTC (LPA)</label>
+                            {{ form.ctc }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Location</label>
+                            {{ form.location }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            {{ form.status }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Application Date</label>
+                            {{ form.application_date }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Offer Letter (if any)</label>
+                            {{ form.offer_letter }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Remarks</label>
+                            {{ form.remarks }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-plus"></i> Add Placement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">My Off-Campus Placements</h5>
+                </div>
+                <div class="card-body">
+                    {% if offcampus_list %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Company</th>
+                                    <th>Job Role</th>
+                                    <th>CTC</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Offer</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in offcampus_list %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ item.company_name }}</td>
+                                    <td>{{ item.job_role }}</td>
+                                    <td>{{ item.ctc }} LPA</td>
+                                    <td>{{ item.location }}</td>
+                                    <td>
+                                        {% if item.status == 'selected' or item.status == 'offer_accepted' %}
+                                            <span class="badge bg-success">{{ item.get_status_display }}</span>
+                                        {% elif item.status == 'rejected' %}
+                                            <span class="badge bg-danger">{{ item.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">{{ item.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.application_date|date:"d M Y" }}</td>
+                                    <td>
+                                        {% if item.offer_letter %}
+                                            <a href="{{ item.offer_letter.url }}" class="btn btn-sm btn-success" target="_blank">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No off-campus placements recorded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input, select, textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}

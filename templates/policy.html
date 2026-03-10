@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement Policy{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0"><i class="fas fa-file-alt"></i> Placement Policy</h3>
+        </div>
+        <div class="card-body p-4">
+            <h4 class="text-primary">Placement Categories</h4>
+            <p>There are three categories of placements:</p>
+            <ul>
+                <li><strong>Mass:</strong> General recruitment drives with moderate package</li>
+                <li><strong>Core:</strong> Core domain specific roles with competitive packages</li>
+                <li><strong>Dream:</strong> Premium companies with high packages</li>
+            </ul>
+            
+            <hr class="my-4">
+            
+            <h4 class="text-primary">Eligibility Rules</h4>
+            <div class="alert alert-info">
+                <h5><i class="fas fa-info-circle"></i> Important Guidelines:</h5>
+                <ol>
+                    <li>If you are placed in a higher category, you <strong>cannot apply</strong> for a lower category.</li>
+                    <li>You <strong>cannot apply</strong> to any more companies if you have been placed in <strong>2 companies on-campus</strong>.</li>
+                    <li>Students must meet the minimum academic criteria set by each company (10th %, 12th %, CGPA, Backlogs).</li>
+                    <li>Only students from eligible courses and branches can apply to respective companies.</li>
+                    <li>Applications must be submitted before the registration deadline.</li>
+                </ol>
+            </div>
+            
+            <hr class="my-4">
+            
+            <h4 class="text-primary">Application Process</h4>
+            <ol>
+                <li>Review company details and eligibility criteria</li>
+                <li>Submit application before the deadline</li>
+                <li>Attend written test/aptitude (if applicable)</li>
+                <li>Attend interview rounds</li>
+                <li>Wait for results and offer letter</li>
+            </ol>
+            
+            <hr class="my-4">
+            
+            <h4 class="text-primary">Off-Campus Placements</h4>
+            <p>Students who secure placements through off-campus drives must:</p>
+            <ul>
+                <li>Inform the placement cell immediately</li>
+                <li>Submit offer letter and relevant documents</li>
+                <li>Update their application status in the portal</li>
+            </ul>
+            
+            <hr class="my-4">
+            
+            <h4 class="text-primary">Code of Conduct</h4>
+            <ul>
+                <li>Maintain professional behavior during placement activities</li>
+                <li>Dress formally for interviews and assessments</li>
+                <li>Be punctual for all scheduled events</li>
+                <li>Respect company representatives and placement officers</li>
+                <li>Do not share confidential information about company processes</li>
+            </ul>
+            
+            <div class="alert alert-warning mt-4">
+                <h5><i class="fas fa-exclamation-triangle"></i> Note:</h5>
+                <p class="mb-0">Violation of placement policies may result in disciplinary action and suspension from future placement activities.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

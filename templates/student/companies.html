@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}Available Companies{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header">
+        <h2><i class="fas fa-building me-3"></i>Discover Your Dream Company</h2>
+        <p class="mb-0 mt-2" style="opacity: 0.9;">Explore exciting opportunities from top recruiters</p>
+    </div>
+    
+    {% if companies %}
+    <div class="row">
+        {% for company in companies %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card company-card h-100 {% if not company.eligible %}opacity-50{% endif %}">
+                {% if company.is_ongoing %}
+                <div class="company-badge">OPEN</div>
+                {% endif %}
+                <div class="card-header text-white {% if company.is_ongoing %}card-header-ongoing{% else %}card-header-closed{% endif %}">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h5 class="mb-1" style="font-weight: 700;">{{ company.name }}</h5>
+                            <span class="status-badge {% if company.is_ongoing %}status-ongoing{% else %}status-closed{% endif %}">{{ company.get_category_display }}</span>
+                        </div>
+                        <i class="fas fa-building fa-2x" style="opacity: 0.3;"></i>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title mb-3" style="color: #2d3748; font-weight: 700;">
+                        <i class="fas fa-briefcase me-2" style="color: #667eea;"></i>{{ company.job_role }}
+                    </h5>
+                    <p class="card-text text-muted mb-3" style="line-height: 1.6;">{{ company.description|truncatewords:20 }}</p>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="icon-wrapper" style="width: 35px; height: 35px; font-size: 0.9rem;">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block" style="font-size: 0.75rem;">Package</small>
+                                <span class="ctc-badge" style="font-size: 0.95rem; padding: 4px 12px;">₹{{ company.ctc }} LPA</span>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="icon-wrapper" style="width: 35px; height: 35px; font-size: 0.9rem; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block" style="font-size: 0.75rem;">Location</small>
+                                <strong>{{ company.job_location }}</strong>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="icon-wrapper" style="width: 35px; height: 35px; font-size: 0.9rem; background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block" style="font-size: 0.75rem;">Deadline</small>
+                                <strong>{{ company.registration_deadline|date:"d M Y" }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="border-top: 2px dashed #e2e8f0; margin: 20px 0;"></div>
+                    
+                    <h6 class="mb-3" style="color: #2d3748; font-weight: 600;">
+                        <i class="fas fa-clipboard-check me-2" style="color: #667eea;"></i>Eligibility Criteria
+                    </h6>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div class="criteria-item">
+                                <small class="text-muted d-block" style="font-size: 0.7rem;">10th Marks</small>
+                                <strong style="color: #2d3748;">{{ company.min_tenth }}%</strong>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="criteria-item">
+                                <small class="text-muted d-block" style="font-size: 0.7rem;">12th Marks</small>
+                                <strong style="color: #2d3748;">{{ company.min_twelfth }}%</strong>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="criteria-item">
+                                <small class="text-muted d-block" style="font-size: 0.7rem;">CGPA</small>
+                                <strong style="color: #2d3748;">{{ company.min_cgpa }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="criteria-item">
+                                <small class="text-muted d-block" style="font-size: 0.7rem;">Max Backlogs</small>
+                                <strong style="color: #2d3748;">{{ company.max_backlogs }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer" style="background: #f8f9fa; border-top: none;">
+                    {% if company.applied %}
+                        <button class="btn btn-secondary btn-sm w-100" disabled style="border-radius: 25px; font-weight: 600;">
+                            <i class="fas fa-check-circle me-2"></i> Already Applied
+                        </button>
+                    {% elif not company.eligible %}
+                        <button class="btn btn-warning btn-sm w-100" data-bs-toggle="modal" data-bs-target="#eligibilityModal" onclick="checkEligibility('{{ company.id }}')" style="border-radius: 25px; font-weight: 600; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border: none; color: white;">
+                            <i class="fas fa-exclamation-triangle me-2"></i> Check Eligibility
+                        </button>
+                    {% else %}
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#eligibilityModal" onclick="checkEligibility('{{ company.id }}')" style="border-radius: 25px; font-weight: 600; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white;">
+                                <i class="fas fa-info-circle me-2"></i> View Details
+                            </button>
+                            <a href="{% url 'apply_company' company.id %}" class="btn btn-primary btn-sm btn-apply" style="border-radius: 25px; font-weight: 600; padding: 10px;">
+                                <i class="fas fa-paper-plane me-2"></i> Apply Now
+                                <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info" style="border-radius: 15px; border-left: 5px solid #0dcaf0; background: linear-gradient(135deg, #e0f7ff 0%, #d1f0ff 100%);">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-info-circle fa-3x me-3" style="color: #0dcaf0;"></i>
+            <div>
+                <h5 class="mb-1">No Companies Available</h5>
+                <p class="mb-0">Check back soon for new opportunities!</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Eligibility Modal -->
+<div class="modal fade" id="eligibilityModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px; border: none; overflow: hidden;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                <h5 class="modal-title" style="font-weight: 700;">
+                    <i class="fas fa-clipboard-check me-2"></i>Eligibility Check
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 30px;">
+                <div id="eligibilityContent" class="text-center">
+                    <div class="spinner-border" role="status" style="color: #667eea; width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Checking your eligibility...</p>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top: 2px dashed #e2e8f0; background: #f8f9fa;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 25px; padding: 8px 20px;">
+                    <i class="fas fa-times me-2"></i>Close
+                </button>
+                <a id="applyBtn" href="#" class="btn btn-primary btn-apply" style="display:none; border-radius: 25px; padding: 8px 20px;">
+                    <i class="fas fa-paper-plane me-2"></i>Apply Now
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function checkEligibility(companyId) {
+    fetch(`{% url 'check_eligibility' 0 %}`.replace('0', companyId))
+        .then(response => response.json())
+        .then(data => {
+            const eligible = data.eligible;
+            const criteria = data.criteria;
+            let html = `<h5 class="mb-3" style="color: #2d3748; font-weight: 700;">${data.company_name}</h5>`;
+            
+            if (eligible) {
+                html += `<div class="alert alert-success" style="border-radius: 15px; border-left: 5px solid #38ef7d; background: linear-gradient(135deg, #e7f9f0 0%, #d4f4e2 100%);">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle fa-3x me-3" style="color: #38ef7d;"></i>
+                        <div>
+                            <h6 class="mb-0" style="color: #11998e; font-weight: 700;">Congratulations!</h6>
+                            <p class="mb-0">You meet all eligibility criteria</p>
+                        </div>
+                    </div>
+                </div>`;
+                document.getElementById('applyBtn').style.display = 'inline-block';
+                document.getElementById('applyBtn').href = `/student/apply/${companyId}/`;
+            } else {
+                html += `<div class="alert alert-warning" style="border-radius: 15px; border-left: 5px solid #fee140; background: linear-gradient(135deg, #fff8e1 0%, #ffe9a3 100%);">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle fa-3x me-3" style="color: #fa709a;"></i>
+                        <div>
+                            <h6 class="mb-0" style="color: #d97706; font-weight: 700;">Not Eligible</h6>
+                            <p class="mb-0">You don't meet all the required criteria</p>
+                        </div>
+                    </div>
+                </div>`;
+                document.getElementById('applyBtn').style.display = 'none';
+            }
+            
+            html += '<div class="mt-3">';
+            for (const [criterion, details] of Object.entries(criteria)) {
+                const status = details.met ? 
+                    '<i class="fas fa-check-circle" style="color: #38ef7d;"></i>' : 
+                    '<i class="fas fa-times-circle" style="color: #f5576c;"></i>';
+                const bgClass = details.met ? 
+                    'background: linear-gradient(135deg, #e7f9f0 0%, #d4f4e2 100%); border-left: 3px solid #38ef7d;' : 
+                    'background: linear-gradient(135deg, #ffe5e5 0%, #ffd4d4 100%); border-left: 3px solid #f5576c;';
+                html += `<div class="p-3 mb-2" style="border-radius: 10px; ${bgClass}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong style="color: #2d3748;">${criterion}</strong>
+                            <small class="d-block text-muted">${details.display}</small>
+                        </div>
+                        <div style="font-size: 1.5rem;">${status}</div>
+                    </div>
+                </div>`;
+            }
+            html += '</div>';
+            
+            document.getElementById('eligibilityContent').innerHTML = html;
+        })
+        .catch(error => {
+            document.getElementById('eligibilityContent').innerHTML = `
+                <div class="alert alert-danger" style="border-radius: 15px;">
+                    <i class="fas fa-exclamation-circle"></i> 
+                    <strong>Error:</strong> Unable to check eligibility. Please try again.
+                </div>`;
+        });
+}
+</script>
+{% endblock %}

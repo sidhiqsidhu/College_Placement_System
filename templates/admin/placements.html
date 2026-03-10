@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Placements{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-users"></i> Manage Placements</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-filter"></i> Filters</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label">Course</label>
+                    <select name="course" class="form-select">
+                        <option value="">All</option>
+                        {% for value, label in courses %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Branch</label>
+                    <select name="branch" class="form-select">
+                        <option value="">All</option>
+                        {% for value, label in branches %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Section</label>
+                    <select name="section" class="form-select">
+                        <option value="">All</option>
+                        {% for value, label in sections %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">USN</label>
+                    <input type="text" name="usn" class="form-control" placeholder="Search USN">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All</option>
+                        {% for value, label in statuses %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            {% if students %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>USN</th>
+                            <th>Name</th>
+                            <th>Course</th>
+                            <th>Branch</th>
+                            <th>CGPA</th>
+                            <th>Status</th>
+                            <th>Applications</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.usn }}</td>
+                            <td>{{ student.user.get_full_name }}</td>
+                            <td>{{ student.get_course_display }}</td>
+                            <td>{{ student.get_branch_display }}</td>
+                            <td>{{ student.cgpa }}</td>
+                            <td>
+                                {% if 'placed' in student.placement_status %}
+                                    <span class="badge bg-success">{{ student.get_placement_status_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ student.get_placement_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ student.applications.count }}</td>
+                            <td>
+                                <a href="{% url 'admin_student_detail' student.id %}" class="btn btn-sm btn-info">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No students found matching the filters.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
